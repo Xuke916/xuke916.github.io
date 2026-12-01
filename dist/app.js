@@ -46,6 +46,8 @@
     if (!path) return;
     const img = $('.user-image', container);
     if(container===portrait&&content.heroImageSmall){img.srcset=`${content.heroImageSmall} 864w, ${path} 1448w`;img.sizes='(max-width:600px) 100vw, 1448px';}
+    if(container===portrait)img.fetchPriority='high';
+    else {const left=container.classList.contains('split-portrait-left');img.srcset=`assets/entry/${left?'pitcher-left':'player-right'}-small-v2.webp 640w, ${path} ${left?1024:1155}w`;img.sizes='(max-width:600px) 60vw, 33vw';}
     img.src = path;
     img.addEventListener('load', () => { img.hidden = false; $('svg', container).style.visibility = 'hidden'; });
   }
@@ -87,9 +89,12 @@
     const entryName = entry.title.join(hasChinese ? '' : ' ');
     button.setAttribute('aria-label', `查看${entryName}`);
     if (entry.description) { const desc = $('.entry-description', button); desc.className = 'entry-description'; desc.textContent = entry.description; }
-    fillUserImage($$( '.split-portrait')[i], entry.image);
+
     button.addEventListener('click', () => window.PortfolioPages?.open(i === 0 ? 'work' : 'life'));
   });
+
+  let entryImagesLoaded=false;
+  function loadEntryImages(){if(entryImagesLoaded)return;entryImagesLoaded=true;ui.splitPortraits.forEach((el,i)=>fillUserImage(el,content.entries[i].image));}
 
   // Original, code-drawn contour field; no external imagery or runtime libraries.
   const contours = `<svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g>
@@ -129,7 +134,7 @@
   function closePreview() { dialog.close(); }
   $('.dialog-close').addEventListener('click', closePreview);
   dialog.addEventListener('click', e => { if (e.target === dialog || e.target === $('.dialog-image')) closePreview(); });
-  dialog.addEventListener('close', () => { document.body.style.overflow = menuOpen ? 'hidden' : ''; });
+  dialog.addEventListener('close', () => { document.body.style.overflow = menuOpen ? 'hidden' : ''; $('.dialog-image').replaceChildren(); });
 
   function setMenu(open) {
     navigation = null; target = current;
@@ -181,6 +186,7 @@
   // Scroll and pointer movement share one reversible, frame-rate-independent timeline.
   function render(y) {
     const t = y / unit * TIMELINE_SCALE, mobile = innerWidth <= 600;
+    if(t>=3)loadEntryImages();
     entryReady=t>=5.65;if(!entryReady)entryElapsed=0;
     const openingMotion=t<2&&!menuOpen&&!homeSuspended&&!document.hidden&&!reduced.matches;
     setOpeningMotion(openingMotion);
@@ -294,7 +300,7 @@
   }
   function tick(time){
     frame=0;
-    if (homeSuspended) { lastTime = 0; return; }
+    if (homeSuspended||document.hidden) { lastTime = 0; return; }
     let onComplete = null;
     const dt=lastTime?Math.min(64,time-lastTime):16.67;lastTime=time;
     if(navigation){
@@ -318,9 +324,11 @@
     onComplete?.();
     if(navigation||current!==target||mouseX!==aimX||mouseY!==aimY||(entryReady&&!reduced.matches&&!menuOpen&&entryElapsed<1600))frame=requestAnimationFrame(tick);else lastTime=0;
   }
-  function requestTick(){if(!homeSuspended&&!frame)frame=requestAnimationFrame(tick);}
+  function requestTick(){if(!homeSuspended&&!document.hidden&&!frame)frame=requestAnimationFrame(tick);}
+  let hiddenAt=null;
   document.addEventListener('visibilitychange',()=>{
-    if(document.hidden)setOpeningMotion(false);else requestTick();
+    if(document.hidden){hiddenAt=performance.now();setOpeningMotion(false);cancelAnimationFrame(frame);frame=0;lastTime=0;}
+    else {if(navigation?.started!=null&&hiddenAt!==null)navigation.started+=performance.now()-hiddenAt;hiddenAt=null;requestTick();}
   });
   addEventListener('scroll',()=>{
     if (homeSuspended) return;
@@ -342,7 +350,7 @@
   document.addEventListener('pointermove',e=>{
     if (homeSuspended) return;
     if(!finePointer.matches||e.pointerType==='touch')return;
-    if(!menuOpen&&!dialog.open&&!reduced.matches){aimX=clamp(e.clientX/innerWidth*2-1,-1,1);aimY=clamp(e.clientY/innerHeight*2-1,-1,1);requestTick();}
+    if(current/unit*TIMELINE_SCALE<5.3&&!menuOpen&&!dialog.open&&!reduced.matches){aimX=clamp(e.clientX/innerWidth*2-1,-1,1);aimY=clamp(e.clientY/innerHeight*2-1,-1,1);requestTick();}
     const slot=e.target.closest?.('.image-slot');
     if(slot&&!reduced.matches){const rect=slot.getBoundingClientRect();const rx=(e.clientY-rect.top)/rect.height-.5,ry=(e.clientX-rect.left)/rect.width-.5;slot.style.transform=`perspective(700px) rotateX(${-rx*7}deg) rotateY(${ry*7}deg)`;}
     cursor.style.translate=`${e.clientX-34.5}px ${e.clientY-34.5}px`;

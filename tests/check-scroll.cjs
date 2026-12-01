@@ -27,7 +27,7 @@ function boot(width, height, reduce = false, initialHash = '', settle = true, wi
   function scroll(t) { w.scrollTo(0, t * height / 1.5); flush(); }
   function advance(dt=16.667){const jobs=[...queue.values()];queue.clear();clock+=dt;jobs.forEach(cb=>cb(clock));}
   if(settle)flush();
-  return { w, d, scroll, flush, advance };
+  return { w, d, scroll, flush, advance, get pendingFrames(){return queue.size;} };
 }
 {
  const {w,d,flush,advance}=boot(1600,900,false,'',false),overlay=d.querySelector('.route-transition'),cutout=d.querySelector('.route-cutout');
@@ -318,3 +318,25 @@ for(const [width,height] of [[1600,900],[390,844]]){
  assert.equal(w.location.hash,'#work/other-work');assert.ok(d.querySelector('.other-work-case'),'the whole stack opens the existing Other work page');w.close();
 }
 console.log('PASS Other work cover: Mercedes front, three right-hand layers and working detail navigation');
+
+// Performance budgets: no hidden-route entry images or idle pointer/scroll work.
+for(const hash of ['', '#work', '#life']){
+ const env=boot(390,844,false,hash),{w,d,scroll,flush,advance}=env;
+ const entries=[...d.querySelectorAll('.split-portrait img')];
+ assert.ok(entries.every(img=>!img.hasAttribute('src')),'entry portraits do not download on the opening or direct detail routes');
+ if(!hash){
+  scroll(3.2);assert.ok(entries.every(img=>img.getAttribute('src')&&img.srcset.includes('-small-v2.webp')),'entry prefetch begins before the scene enters');
+  scroll(6.1);const move=new w.Event('pointermove',{bubbles:true});Object.assign(move,{pointerType:'mouse',clientX:0,clientY:0});d.dispatchEvent(move);
+  assert.equal(env.pendingFrames,0,'the settled entry has no pointer-driven rendering loop');
+ }
+ let hidden=false;Object.defineProperty(d,'hidden',{get:()=>hidden});
+ w.dispatchEvent(new w.WheelEvent('wheel',{deltaY:-120,bubbles:true,cancelable:true}));
+ hidden=true;d.dispatchEvent(new w.Event('visibilitychange'));
+ assert.equal(env.pendingFrames,0,'backgrounding cancels scroll and fan animation callbacks');
+ const before=w.scrollY;advance(1000);assert.equal(w.scrollY,before,'a hidden page does no scroll animation work');
+ hidden=false;d.dispatchEvent(new w.Event('visibilitychange'));flush();assert.equal(env.pendingFrames,0,'returning to the tab settles without a persistent loop');
+ if(hash){assert.ok(d.querySelector('#detail-pages img'));w.PortfolioPages.home('intro',{immediate:true});flush();assert.equal(d.querySelector('#detail-pages').childElementCount,0,'returning home releases all inactive detail image nodes');}
+ w.PortfolioHome.preview('assets/life/pets-01.webp','Photo');d.querySelector('.dialog-close').click();
+ assert.equal(d.querySelector('.dialog-image').childElementCount,0,'closing a preview releases the full-size image node');w.close();
+}
+console.log('PASS performance: entry images deferred and responsive, entry pointer idle, hidden scroll/fan callbacks stopped, inactive pages and full-size previews released');
