@@ -69,8 +69,8 @@
     if (title) updateValue(title,'title',()=>title.textContent,value=>{title.textContent=value;});
   }
   function syncButtons() {
-    for (const button of document.querySelectorAll('[data-site-language],[data-resume-language]')) {
-      const pressed=String((button.dataset.siteLanguage || button.dataset.resumeLanguage) === language);
+    for (const button of document.querySelectorAll('[data-site-language]')) {
+      const pressed=String(button.dataset.siteLanguage === language);
       if (button.getAttribute('aria-pressed') !== pressed) button.setAttribute('aria-pressed',pressed);
     }
   }
@@ -85,11 +85,11 @@
     document.dispatchEvent(new CustomEvent('portfolio:languagechange',{detail:{language}}));
   }
   document.addEventListener('click', event => {
-    const button = event.target.closest?.('[data-site-language],[data-resume-language]');
+    const button = event.target.closest?.('[data-site-language]');
     if (!button) return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    setLanguage(button.dataset.siteLanguage || button.dataset.resumeLanguage);
+    setLanguage(button.dataset.siteLanguage);
   },true);
   window.PortfolioLanguage = {setLanguage, translate, refresh, get language(){return language;}};
   setLanguage(language);

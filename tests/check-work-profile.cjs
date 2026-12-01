@@ -25,21 +25,22 @@ assert.equal(d.querySelectorAll('.wp-experience ol li').length,4);
 assert.equal(d.querySelectorAll('.wp-awards ol li').length,3);
 assert.equal(d.querySelector('.wp-awards h2').textContent,'获奖经历');
 assert.equal(d.querySelectorAll('.wp-notes section').length,1);
+assert.equal(d.querySelector('.wp-experience li:last-child h3').textContent,'中国传媒大学校棒球队');
 const originalPhoto=d.querySelector('.wp-identity img');
 for(let i=0;i<3;i++){
- const previousY=y;d.querySelector('[data-resume-language="en"]').click();flush();
+ const previousY=y;w.WorkProfile.apply(d.querySelector('.detail-route'),'en');flush();
  assert.equal(y,previousY);assert.equal(d.querySelector('.wp-content').lang,'en');
- assert.equal(d.querySelector('[data-resume-language="en"]').getAttribute('aria-pressed'),'true');
+ assert.equal(d.querySelector('.wp-language'),null,'resume uses only the global language controls');
  assert.equal(d.querySelectorAll('.wp-content ol li').length,7);
  assert.match(d.querySelector('.wp-content').textContent,/Communication University of China/);
  assert.match(d.querySelector('.wp-content').textContent,/combat design/);
  assert.equal(d.querySelector('.wp-awards h2').textContent,'Awards & recognition');
  assert.equal(d.querySelector('.wp-identity img'),originalPhoto);
- d.querySelector('[data-resume-language="zh"]').click();flush();
+ w.WorkProfile.apply(d.querySelector('.detail-route'),'zh');flush();
  assert.match(d.querySelector('.wp-content').textContent,/学习与经历/);
- assert.equal(d.querySelectorAll('.wp-language').length,1);
+ assert.equal(d.querySelectorAll('.wp-language').length,0);
 }
-d.querySelector('[data-resume-language="en"]').click();flush();
+w.WorkProfile.apply(d.querySelector('.detail-route'),'en');flush();
 d.querySelector('[data-project-index="1"]').click();flush();
 assert.equal(w.location.hash,'#work/project-02');
 d.querySelector('[data-back-projects]').click();flush();

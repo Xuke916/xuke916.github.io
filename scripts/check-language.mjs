@@ -33,8 +33,11 @@ for(const name of ['MoneyBallCaseStudy','PoroCaseStudy','RewinderCaseStudy','Wor
   d.querySelector('[data-site-language="zh"]').click();assert.equal(host.textContent,original,name+' restores exact Chinese');
   d.querySelector('[data-site-language="en"]').click();
   if(name==='WorkProfile'){
-    host.querySelector('[data-resume-language="zh"]').click();assert.equal(language.language,'zh');
-    host.querySelector('[data-resume-language="en"]').click();assert.equal(language.language,'en');
+    assert.equal(host.querySelector('.wp-language'),null,'resume has no duplicate language selector');
+    d.querySelector('[data-site-language="zh"]').click();assert.equal(language.language,'zh');
+    assert.match(host.textContent,/中国传媒大学校棒球队/);
+    d.querySelector('[data-site-language="en"]').click();assert.equal(language.language,'en');
+    assert.match(host.textContent,/Communication University of China Baseball Team/);
   }
   if(name==='MoneyBallCaseStudy'){
     const cleanup=w[name].mount(host);await settle();

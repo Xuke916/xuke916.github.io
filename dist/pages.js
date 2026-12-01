@@ -499,7 +499,6 @@
   };
   document.addEventListener('click',e=>{
     if(performance.now()<suppressCoverClickUntil&&e.target.closest?.('.project-art,.life-photo-button')){e.preventDefault();return;}
-    const language=e.target.closest?.('[data-resume-language]');if(language&&route==='work'&&!busy){window.WorkProfile.apply(root,language.dataset.resumeLanguage);measure();render(position);return;}
     const lifePhoto=e.target.closest?.('[data-life-photo]');if(lifePhoto&&route==='life'&&!busy){stop();window.PortfolioHome.preview(lifePhoto.dataset.lifePhoto,lifePhoto.dataset.caption);return;}
     const rewinderImage=e.target.closest?.('[data-rewinder-image]');
     if(rewinderImage&&route==='work/project-02'&&!busy){stop();window.RewinderCaseStudy.openImage(rewinderImage.dataset.rewinderImage,rewinderImage.dataset.caption);return;}

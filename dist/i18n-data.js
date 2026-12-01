@@ -489,7 +489,7 @@ window.PORTFOLIO_EN = {
   "网易雷火 · 祝融工作室": "NetEase ThunderFire · Zhurong Studio",
   "担任战斗策划，负责《虹猫蓝兔七侠传》IP 联动双分支终结技能的设计与实现，涵盖机制、数值平衡与表现。与美术、程序协作推进功能上线，并优化击退与赛季饰品的战斗反馈。": "Combat designer for a two-branch finishing ability in the Hongmao Lantu Qixia Zhuan crossover, covering mechanics, balancing, implementation and presentation. Collaborated with artists and programmers to ship the feature and refined knockback and seasonal-accessory combat feedback.",
   "棒球日常": "Baseball life",
-  "校棒球队副队长": "Vice-Captain · University Baseball Team",
+  "中国传媒大学校棒球队": "Communication University of China Baseball Team",
   "首都棒球赛：2024 年亚军；2025、2026 年季军。": "Capital Baseball Tournament: runner-up in 2024; third place in 2025 and 2026.",
   "获奖经历": "Awards & recognition",
   "2025、2026 indiePlay 最佳 Game Jam 提名": "indiePlay Best Game Jam nominations (2025, 2026)",
